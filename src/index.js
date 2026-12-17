@@ -1,9 +1,38 @@
 const DEFAULT_SECRET_KEY = 'pig';
 
+// コード.gs の DOMAIN_CDN_MAP と同期した許可ホスト一覧
 const ALLOWED_HOSTS = [
+  // YouTube
   'googlevideo.com',
+  'ytimg.com',
+  // Instagram / Facebook / Threads
   'cdninstagram.com',
   'fbcdn.net',
+  'fbsbx.com',
+  // X (Twitter)
+  'twimg.com',
+  'twitter.com',
+  'x.com',
+  // TikTok
+  'tiktokcdn.com',
+  'tiktokcdn-us.com',
+  'tiktokv.com',
+  'byteoversea.com',
+  'muscdn.com',
+  // Vimeo / SoundCloud / Reddit / Pinterest
+  'vimeocdn.com',
+  'akamaized.net',
+  'sndcdn.com',
+  'redd.it',
+  'redditmedia.com',
+  'pinimg.com',
+  // niconico / bilibili
+  'dmc.nico',
+  'nicovideo.jp',
+  'bilivideo.com',
+  'hdslb.com',
+  'phncdn.com',
+  'cdn-xvideos.com'
 ];
 
 function isAllowedHost(hostname) {
@@ -18,10 +47,11 @@ function guessExtension(contentType, pathname) {
   if (ct.includes('image/jpeg')) return '.jpg';
   if (ct.includes('image/png')) return '.png';
   if (ct.includes('image/webp')) return '.webp';
+  if (ct.includes('image/gif')) return '.gif';
   if (ct.includes('audio/mp4')) return '.m4a';
   if (ct.includes('audio/mpeg')) return '.mp3';
 
-  const extMatch = pathname.match(/\.(mp4|webm|jpg|jpeg|png|webp|m4a|mp3)$/i);
+  const extMatch = pathname.match(/\.(mp4|webm|jpg|jpeg|png|webp|gif|m4a|mp3)$/i);
   return extMatch ? '.' + extMatch[1].toLowerCase() : '.bin';
 }
 
@@ -49,7 +79,11 @@ export default {
       return new Response('Bad Request: invalid url', { status: 400 });
     }
 
-    if (targetUrl.protocol !== 'https:' || !isAllowedHost(targetUrl.hostname)) {
+    if (targetUrl.protocol !== 'https:') {
+      return new Response('Forbidden: only https is allowed (' + targetUrl.protocol + ')', { status: 403 });
+    }
+
+    if (!isAllowedHost(targetUrl.hostname)) {
       return new Response('Forbidden: host not allowed (' + targetUrl.hostname + ')', { status: 403 });
     }
 
